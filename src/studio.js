@@ -1,7 +1,8 @@
 import {createWorld,validateWorld,serialize,applyTool,random,WIDTH,HEIGHT} from './world.js';
 export const PRESETS=['meadow','islands','marsh','empty'];
-export const KEY='pocket-wild:world:v1', SLOT_KEY='pocket-wild:slots:v1', MAX_SAVE=500000, MAX_SLOTS=3;
-export function createBiome(seed,preset='meadow'){
+export const KEY='pocket-wild:world:v1', SLOT_KEY='pocket-wild:slots:v1';
+const MAX_SAVE=500000, MAX_SLOTS=3;
+export const createBiome=(seed,preset='meadow')=>{
  if(!Number.isInteger(seed)||seed<0||seed>4294967295||!PRESETS.includes(preset))throw Error('Invalid starting seed');
  const w=createWorld(seed,preset!=='empty');w.origin={generator:1,seed,preset};
  if(preset==='islands'){
@@ -18,41 +19,41 @@ export function createBiome(seed,preset='meadow'){
  }
  if(preset!=='empty')for(const[x,y,decor]of[[8,8,'rock'],[19,22,'log'],[37,10,'rock']]){const c=w.cells[y*WIDTH+x];if(c.water<.25){c.decor=decor;c.plant=null;c.growth=0;c.food=0;}}
  return w;
-}
-export function seedFragment(origin){
+};
+export const seedFragment=(origin)=>{
  if(!origin||origin.generator!==1||!PRESETS.includes(origin.preset)||!Number.isInteger(origin.seed)||origin.seed<0||origin.seed>4294967295)throw Error('Legacy origin unavailable');
  return `#pw1:${origin.preset}:${origin.seed}`;
-}
-export function parseSeed(hash){
+};
+export const parseSeed=(hash)=>{
  if(!hash)return null;
  if(typeof hash!=='string'||hash.length>60)throw Error('Invalid seed link');
  const m=/^#pw1:(meadow|islands|marsh|empty):(0|[1-9][0-9]{0,9})$/.exec(hash);
  if(!m||Number(m[2])>4294967295)throw Error('Invalid seed link');
  return {generator:1,preset:m[1],seed:Number(m[2])};
-}
-export function decodeSave(raw){
+};
+export const decodeSave=(raw)=>{
  if(typeof raw!=='string'||raw.length>MAX_SAVE)throw Error('Invalid save size');
  const p=JSON.parse(raw);if(p.schema!==1)throw Error('Invalid save schema');return validateWorld(p.world);
-}
-export function encodeSave(world){const raw=JSON.stringify({schema:1,savedAt:new Date().toISOString(),world:JSON.parse(serialize(world))});if(raw.length>MAX_SAVE)throw Error('Save too large');return raw;}
-export function decodeSlots(raw){
+};
+export const encodeSave=(world)=>{const raw=JSON.stringify({schema:1,savedAt:new Date().toISOString(),world:JSON.parse(serialize(world))});if(raw.length>MAX_SAVE)throw Error('Save too large');return raw;};
+export const decodeSlots=(raw)=>{
  if(raw===null)return [null,null,null];
  if(typeof raw!=='string'||raw.length>MAX_SAVE*MAX_SLOTS)throw Error('Invalid slots size');
  const p=JSON.parse(raw);if(p.schema!==1||!Array.isArray(p.slots)||p.slots.length!==MAX_SLOTS)throw Error('Invalid slots');
  return p.slots.map(s=>{if(s===null)return null;if(!s||typeof s.name!=='string'||s.name.length<1||s.name.length>32||typeof s.save!=='string')throw Error('Invalid slot');decodeSave(s.save);return {name:s.name,save:s.save};});
-}
-export function storeSlot(storage,index,name,world){
+};
+export const storeSlot=(storage,index,name,world)=>{
  if(!Number.isInteger(index)||index<0||index>=MAX_SLOTS||typeof name!=='string'||!name.trim()||name.length>32)throw Error('Invalid slot');
  const slots=decodeSlots(storage.getItem(SLOT_KEY));slots[index]={name:name.trim(),save:encodeSave(world)};
  const raw=JSON.stringify({schema:1,slots});if(raw.length>MAX_SAVE*MAX_SLOTS)throw Error('Slots too large');storage.setItem(SLOT_KEY,raw);return slots;
-}
-export function applyBrush(world,tool,x,y,size=1){
+};
+export const applyBrush=(world,tool,x,y,size=1)=>{
  if(![1,3,5].includes(size)||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=WIDTH||y>=HEIGHT)return{ok:false};
  if(['bug','snail','frog'].includes(tool))return applyTool(world,tool,x,y,true);
  let ok=false,message='';const r=(size-1)/2;
  for(let yy=Math.floor(y)-r;yy<=Math.floor(y)+r;yy++)for(let xx=Math.floor(x)-r;xx<=Math.floor(x)+r;xx++)if((xx-Math.floor(x))**2+(yy-Math.floor(y))**2<=r*r){const result=applyTool(world,tool,xx+.5,yy+.5,true);ok||=result.ok;if(result.message)message=result.message;}
  return{ok,message};
-}
+};
 export class EditHistory{
  constructor(){this.undo=[];this.redo=[];this.pending=null;}
  clear(){this.undo=[];this.redo=[];this.pending=null;}
