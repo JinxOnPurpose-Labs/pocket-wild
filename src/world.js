@@ -1,17 +1,17 @@
 export const WIDTH=48,HEIGHT=28,DAY=180,MAX_CREATURES=90;
-export const TYPES=['bug','snail','frog'],PLANTS=['grass','flower','reed'];
+const TYPES=['bug','snail','frog'],PLANTS=['grass','flower','reed'];
 const caps={bug:60,snail:18,frog:12},speeds={bug:1.05,snail:.18,frog:.52},lifespans={bug:360,snail:720,frog:600};
 const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n));
-export function random(w){w.rng=(Math.imul(w.rng,1664525)+1013904223)>>>0;return w.rng/4294967296;}
-export function cellAt(w,x,y){return w.cells[Math.max(0,Math.min(HEIGHT-1,Math.floor(y)))*WIDTH+Math.max(0,Math.min(WIDTH-1,Math.floor(x)))];}
-export function note(w,text){w.events.unshift({at:w.time,text});w.events.length=Math.min(6,w.events.length);}
-export function count(w,type){return w.creatures.filter(c=>c.type===type).length;}
-export function spawn(w,type,x,y){
+export const random=(w)=>{w.rng=(Math.imul(w.rng,1664525)+1013904223)>>>0;return w.rng/4294967296;};
+export const cellAt=(w,x,y)=>{return w.cells[Math.max(0,Math.min(HEIGHT-1,Math.floor(y)))*WIDTH+Math.max(0,Math.min(WIDTH-1,Math.floor(x)))];};
+const note=(w,text)=>{w.events.unshift({at:w.time,text});w.events.length=Math.min(6,w.events.length);};
+const count=(w,type)=>{return w.creatures.filter(c=>c.type===type).length;};
+export const spawn=(w,type,x,y)=>{
  if(!TYPES.includes(type)||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=WIDTH||y>=HEIGHT)return null;
  if(w.creatures.length>=MAX_CREATURES||count(w,type)>=caps[type])return null;
  const angle=random(w)*Math.PI*2,c={id:w.nextId++,type,x,y,energy:.65+random(w)*.12,age:0,cooldown:25+random(w)*20,dx:Math.cos(angle),dy:Math.sin(angle),turn:2+random(w)*4};w.creatures.push(c);return c;
-}
-export function createWorld(seed=12345,starter=true){
+};
+export const createWorld=(seed=12345,starter=true)=>{
  const w={version:1,seed:seed>>>0,rng:seed>>>0,time:DAY*7/24,weather:'clear',weatherUntil:DAY*7/24+35,weatherMode:'auto',ecology:0,nextId:1,births:0,losses:0,meals:0,origin:{generator:1,seed:seed>>>0,preset:starter?'meadow':'empty'},cells:[],creatures:[],events:[]};
  for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
   const c={terrain:'meadow',decor:null,water:0,moisture:.4+random(w)*.15,plant:null,growth:0,food:0};
@@ -25,8 +25,8 @@ export function createWorld(seed=12345,starter=true){
  }
  if(starter){for(const[x,y]of[[12,12],[16,10],[22,17],[26,19],[29,14],[9,15]])spawn(w,'bug',x+.5,y+.5);spawn(w,'snail',10.5,17.5);spawn(w,'snail',23.5,9.5);spawn(w,'frog',27.5,16.5);spawn(w,'frog',32.5,13.5);}
  note(w,starter?'A pond, a few plants, and several questionable life choices.':'Fresh ground. Try a pond, some flowers, then a few bugs.');return w;
-}
-export function applyTool(w,tool,x,y,single=false){
+};
+export const applyTool=(w,tool,x,y,single=false)=>{
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=WIDTH||y>=HEIGHT)return{ok:false,message:'Choose a spot inside the meadow.'};
  const gx=Math.floor(x),gy=Math.floor(y),c=cellAt(w,gx,gy);
  if(['rock','log','land','sand'].includes(tool)){if(['rock','log'].includes(tool)){if(c.water>.25)return{ok:false,message:'Decor needs dry ground or shallows. Paint land first.'};c.decor=tool;c.plant=null;c.growth=0;c.food=0;}else{c.terrain=tool==='sand'?'sand':'meadow';c.water=0;c.decor=null;c.plant=null;c.growth=0;c.food=0;}return{ok:true};}
@@ -46,11 +46,11 @@ export function applyTool(w,tool,x,y,single=false){
   const near=w.creatures.findIndex(a=>(a.x-x)**2+(a.y-y)**2<.65**2);if(near>=0)w.creatures.splice(near,1);else if(c.decor){c.decor=null;}else{c.water=0;c.plant=null;c.growth=0;c.food=0;}return{ok:true};
  }
  return{ok:false,message:'Choose a painting tool.'};
-}
-export function setWeather(w,mode){if(!['auto','clear','cloud','rain'].includes(mode))return false;w.weatherMode=mode;if(mode!=='auto')w.weather=mode;return true;}
-export function daylight(w){return clamp(Math.sin(((w.time%DAY)/DAY-.25)*Math.PI*2));}
-function nearest(list,c,max=Infinity){let best=null,d=max*max;for(const p of list){const n=(p.x-c.x)**2+(p.y-c.y)**2;if(n<d){best=p;d=n;}}return best;}
-function ecology(w){
+};
+export const setWeather=(w,mode)=>{if(!['auto','clear','cloud','rain'].includes(mode))return false;w.weatherMode=mode;if(mode!=='auto')w.weather=mode;return true;};
+export const daylight=(w)=>{return clamp(Math.sin(((w.time%DAY)/DAY-.25)*Math.PI*2));};
+const nearest=(list,c,max=Infinity)=>{let best=null,d=max*max;for(const p of list){const n=(p.x-c.x)**2+(p.y-c.y)**2;if(n<d){best=p;d=n;}}return best;};
+const ecology=(w)=>{
  const sun=daylight(w),rain=w.weather==='rain',cloud=w.weather==='cloud',spread=[];
  for(let i=0;i<w.cells.length;i++){
   const c=w.cells[i],x=i%WIDTH,y=Math.floor(i/WIDTH);let near=false;
@@ -66,8 +66,8 @@ function ecology(w){
   }
  }
  for(const p of spread){const c=cellAt(w,p.x,p.y);if(!c.plant&&!c.decor&&c.terrain!=='sand'&&c.moisture>.2&&c.water<.4){c.plant=p.plant;c.growth=.18;c.food=.2;}}
-}
-export function step(w,dt=.2){
+};
+export const step=(w,dt=.2)=>{
  if(!Number.isFinite(dt)||dt<=0||dt>1)throw Error('Simulation step must be between0 and1 second.');
  w.time+=dt;if(w.weatherMode==='auto'&&w.time>=w.weatherUntil){w.weather=['clear','clear','cloud','rain'][Math.floor(random(w)*4)];w.weatherUntil=w.time+30+random(w)*45;note(w,{clear:'The clouds break. The meadow warms.',cloud:'Clouds drift over the pond.',rain:'Rain arrives. The plants approve.'}[w.weather]);}else if(w.weatherMode!=='auto')w.weather=w.weatherMode;
  w.ecology+=dt;while(w.ecology>=1){ecology(w);w.ecology-=1;}
@@ -88,15 +88,15 @@ export function step(w,dt=.2){
   if(c.energy>.9&&c.cooldown===0&&c.age>18){babies.push({type:c.type,x:clamp(c.x+(random(w)-.5),.05,WIDTH-.05),y:clamp(c.y+(random(w)-.5),.05,HEIGHT-.05)});c.energy-=.24;c.cooldown=40+random(w)*30;}
  }
  w.creatures=w.creatures.filter(c=>!dead.has(c.id));for(const b of babies)if(spawn(w,b.type,b.x,b.y)){w.births++;if(w.births===1||w.births%8===0)note(w,`A new ${b.type} joins the neighbourhood.`);}
-}
-export function summary(w){let plants=0,flowers=0,pond=0;for(const c of w.cells){if(c.plant)plants++;if(c.plant==='flower')flowers++;if(c.water>.1)pond++;}return{plants,flowers,pond,bug:count(w,'bug'),snail:count(w,'snail'),frog:count(w,'frog'),day:Math.floor(w.time/DAY)+1,hour:Math.floor(w.time%DAY/DAY*24),minute:Math.floor(w.time%DAY/DAY*24*60)%60,weather:w.weather};}
+};
+export const summary=(w)=>{let plants=0,flowers=0,pond=0;for(const c of w.cells){if(c.plant)plants++;if(c.plant==='flower')flowers++;if(c.water>.1)pond++;}return{plants,flowers,pond,bug:count(w,'bug'),snail:count(w,'snail'),frog:count(w,'frog'),day:Math.floor(w.time/DAY)+1,hour:Math.floor(w.time%DAY/DAY*24),minute:Math.floor(w.time%DAY/DAY*24*60)%60,weather:w.weather};};
 const finite=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
-export function validateWorld(input){
+export const validateWorld=(input)=>{
  const fail=()=>{throw Error('That save is not a valid Pocket Wild world.');};if(!input||input.version!==1||!Number.isInteger(input.seed)||!finite(input.seed,0,4294967295)||!Number.isInteger(input.rng)||!finite(input.rng,0,4294967295)||!finite(input.time,0,1e9)||!finite(input.ecology,0,1)||!['clear','cloud','rain'].includes(input.weather)||!['auto','clear','cloud','rain'].includes(input.weatherMode)||!finite(input.weatherUntil,0,1e9)||!Array.isArray(input.cells)||input.cells.length!==WIDTH*HEIGHT||!Array.isArray(input.creatures)||input.creatures.length>MAX_CREATURES||!Number.isSafeInteger(input.nextId)||!finite(input.nextId,1,1e9))fail();
  let origin=null;if(input.origin!=null){const o=input.origin;if(o.generator!==1||o.seed!==input.seed||!Number.isInteger(o.seed)||!finite(o.seed,0,4294967295)||!['meadow','islands','marsh','empty'].includes(o.preset))fail();origin={generator:1,seed:o.seed,preset:o.preset};}
  const w={origin,version:1,seed:input.seed,rng:input.rng,time:input.time,weather:input.weather,weatherMode:input.weatherMode,weatherUntil:input.weatherUntil,ecology:input.ecology,nextId:input.nextId,cells:[],creatures:[],events:[]};for(const k of ['births','losses','meals']){if(!Number.isSafeInteger(input[k])||!finite(input[k],0,1e9))fail();w[k]=input[k];}
  for(const c of input.cells){if(!c||!['meadow','sand'].includes(c.terrain??'meadow')||![null,'rock','log'].includes(c.decor??null)||((c.decor??null)!==null&&c.plant!==null)||![null,...PLANTS].includes(c.plant)||!['water','moisture','growth','food'].every(k=>finite(c[k],0,1)))fail();w.cells.push({terrain:c.terrain??'meadow',decor:c.decor??null,water:c.water,moisture:c.moisture,plant:c.plant,growth:c.growth,food:c.food});}
  const ids=new Set();for(const c of input.creatures){if(!c||!TYPES.includes(c.type)||!Number.isSafeInteger(c.id)||c.id<1||c.id>=w.nextId||ids.has(c.id)||!finite(c.x,0,WIDTH)||!finite(c.y,0,HEIGHT)||!finite(c.energy,0,1)||!finite(c.age,0,1e9)||!finite(c.cooldown,0,600)||!finite(c.dx,-1.00001,1.00001)||!finite(c.dy,-1.00001,1.00001)||!finite(c.turn,-1,20))fail();ids.add(c.id);w.creatures.push({id:c.id,type:c.type,x:c.x,y:c.y,energy:c.energy,age:c.age,cooldown:c.cooldown,dx:c.dx,dy:c.dy,turn:c.turn});}
  for(const type of TYPES)if(count(w,type)>caps[type])fail();if(!Array.isArray(input.events)||input.events.length>6)fail();for(const e of input.events){if(!e||typeof e.text!=='string'||e.text.length>180||!finite(e.at,0,1e9))fail();w.events.push({at:e.at,text:e.text});}return w;
-}
-export function serialize(w){return JSON.stringify(validateWorld(w));}
+};
+export const serialize=(w)=>{return JSON.stringify(validateWorld(w));};

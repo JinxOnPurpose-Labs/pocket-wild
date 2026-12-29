@@ -1,9 +1,9 @@
 import{WIDTH,HEIGHT,daylight}from'./world.js';
-export const TILE=16;
+const TILE=16;
 const hash=(x,y,seed)=>((Math.imul(x+seed,374761393)^Math.imul(y+31,668265263))>>>0)/4294967296;
 const sprites={bug:['.w..w.','www.w.','.yky..','..k...'],snail:['...ss...','..soos..','..soos..','.tssss.t','tttttttt'],frog:['.ee..ee.','eggeegge','gggggggg','.gllggg.','..gggg..','g.g..g.g']};
-function sprite(ctx,type,x,y,flip,phase){const scale=type==='bug'?1.5:2,art=sprites[type],colors={w:'#eee8c6',y:'#dba549',k:'#433f2a',s:'#ba8059',o:'#754c3d',t:'#d5c59c',e:'#d6e4ad',g:'#78a74b',l:'#b7cd7d'};ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);if(type==='bug')ctx.rotate(Math.sin(phase)*.1);for(let yy=0;yy<art.length;yy++)for(let xx=0;xx<art[yy].length;xx++){const c=colors[art[yy][xx]];if(c){ctx.fillStyle=c;ctx.fillRect(Math.round((xx-art[yy].length/2)*scale),Math.round((yy-art.length/2)*scale),scale,scale);}}ctx.restore();}
-export function render(ctx,w,view={}){
+const sprite=(ctx,type,x,y,flip,phase)=>{const scale=type==='bug'?1.5:2,art=sprites[type],colors={w:'#eee8c6',y:'#dba549',k:'#433f2a',s:'#ba8059',o:'#754c3d',t:'#d5c59c',e:'#d6e4ad',g:'#78a74b',l:'#b7cd7d'};ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);if(type==='bug')ctx.rotate(Math.sin(phase)*.1);for(let yy=0;yy<art.length;yy++)for(let xx=0;xx<art[yy].length;xx++){const c=colors[art[yy][xx]];if(c){ctx.fillStyle=c;ctx.fillRect(Math.round((xx-art[yy].length/2)*scale),Math.round((yy-art.length/2)*scale),scale,scale);}}ctx.restore();};
+export const render=(ctx,w,view={})=>{
  ctx.imageSmoothingEnabled=false;const sun=daylight(w),night=1-sun;ctx.fillStyle='#78975d';ctx.fillRect(0,0,WIDTH*TILE,HEIGHT*TILE);
  for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
   const c=w.cells[y*WIDTH+x],px=x*TILE,py=y*TILE,n=hash(x,y,w.seed);
@@ -27,4 +27,4 @@ export function render(ctx,w,view={}){
  // Soft warm edge of the sun, not a physics model.
  if(sun>.3&&w.weather==='clear'){const light=ctx.createLinearGradient(0,0,WIDTH*TILE,HEIGHT*TILE);light.addColorStop(0,'#fff2b81a');light.addColorStop(.6,'#fff2b800');ctx.fillStyle=light;ctx.fillRect(0,0,WIDTH*TILE,HEIGHT*TILE);}
  if(view.cursor){const{x,y}=view.cursor;ctx.strokeStyle=view.tool==='erase'?'#f7bb9c':'#f7f2d6';ctx.lineWidth=1;const r=['bug','snail','frog','inspect'].includes(view.tool)?0:((view.brush||1)-1)/2;for(let yy=-r;yy<=r;yy++)for(let xx=-r;xx<=r;xx++)if(xx*xx+yy*yy<=r*r){const px=(Math.floor(x)+xx)*TILE,py=(Math.floor(y)+yy)*TILE;ctx.strokeRect(px+.5,py+.5,TILE-1,TILE-1);ctx.fillStyle='#ffffff12';ctx.fillRect(px,py,TILE,TILE);}}
-}
+};

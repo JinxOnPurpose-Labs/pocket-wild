@@ -7,7 +7,7 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.CH
 const url=process.env.DEMO_URL||'http://127.0.0.1:4177/';
 const output=process.env.EVIDENCE_DIR||'/tmp/pocket-wild-check';await fs.mkdir(output,{recursive:true});
 const KEY='pocket-wild:world:v1',results=[];
-async function run(name,fn){await fn();results.push(name);console.log('PASS',name);}
+const run=async(name,fn)=>{await fn();results.push(name);console.log('PASS',name);};
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1440,height:1100}});

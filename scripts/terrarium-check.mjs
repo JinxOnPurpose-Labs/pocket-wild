@@ -6,7 +6,7 @@ const url=process.env.DEMO_URL||'http://127.0.0.1:4177/',output=process.env.EVID
 const KEY='pocket-wild:world:v1',SLOTS='pocket-wild:slots:v1',results=[];
 const legacy=createWorld(61);delete legacy.origin;for(const c of legacy.cells){delete c.terrain;delete c.decor;}
 const oldRaw=JSON.stringify({schema:1,world:legacy});
-async function run(name,fn){await fn();results.push(name);console.log('PASS',name);}
+const run=async(name,fn)=>{await fn();results.push(name);console.log('PASS',name);};
 try{
  for(const mobile of [false,true]){
   const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1440,height:1100}}),page=await context.newPage(),errors=[],requests=[];
